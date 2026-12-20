@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dream-Lift-VLA learns future 2D scene dynamics and then grounds them in 3D for vision-language-action models.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Dream-Lift-VLA: Generative 2D-to-3D World Dreaming for Vision-Language-Action Models</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#top">Dream-Lift-VLA</a>
+      <nav aria-label="Page sections">
+        <a href="#abstract">Abstract</a>
+        <a href="#setup">Setup</a>
+        <a href="#method">Method</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#demos">Demos</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="project-title">
+      <div class="wrap">
+        <div class="institution-logos">
+          <img src="assets/images/scut.png" alt="South China University of Technology">
+        </div>
+        <h1 id="project-title">Dream-Lift-VLA: Generative 2D-to-3D World Dreaming for Vision-Language-Action Models</h1>
+        <p class="venue">ICLR 2027</p>
+        <p class="authors"><span>Yiyuan Ge<sup><a href="#equal-contribution" aria-label="Equal contribution">+</a></sup></span>, <span>Yifeng He<sup><a href="#equal-contribution" aria-label="Equal contribution">+</a></sup></span>, <span><a href="mailto:chxding@scut.edu.cn">Changxing Ding</a><sup><a href="#correspondence" aria-label="Corresponding author">*</a></sup></span></p>
+        <p class="affiliation">South China University of Technology</p>
+        <p class="author-note" id="equal-contribution"><sup>+</sup> Equal contribution to this project (Yiyuan led the original architecture design, and Yifeng led the real-world experiments).</p>
+        <p class="author-note" id="correspondence"><sup>*</sup> Corresponding Author</p>
+        <div class="hero-actions">
+          <button class="button hero-button" type="button" disabled title="arXiv link pending"><span class="paper-icon" aria-hidden="true"></span> arXiv</button>
+          <a class="button hero-button" href="#demos"><span class="play-icon" aria-hidden="true"></span> Demos</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section gray" aria-label="Project overview">
+      <figure class="reading-width">
+        <img class="figure-on-gray" src="assets/images/world-modeling-paradigms.png" width="1946" height="332" alt="Figure 1 compares four VLA paradigms. Dream-Lift-VLA first models future video in Dream and then models future geometry in Lift.">
+        <figcaption class="teaser-caption">Our proposed Dream-Lift-VLA first dreams future 2D videos and then lifts the learned 2D dynamics into future 3D geometry, progressively shaping VLA representations for action generation.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="abstract" aria-labelledby="abstract-title">
+      <div class="reading-width">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>Vision-language-action (VLA) models offer a promising path toward generalist robot policies. A key challenge is that sparse action supervision provides limited guidance for capturing fine-grained future scene changes. To address this limitation, recent methods incorporate world modeling into VLAs by jointly predicting future 2D videos and 3D geometry. However, parallel training imposes 3D grounding before 2D scene evolution has been sufficiently learned. We argue that VLAs should first establish a clear semantic understanding of 2D scene evolution and then lift the evolution into 3D. We propose Dream-Lift-VLA, a progressive VLA learning framework that includes two phases: <strong>Dream</strong> and <strong>Lift</strong>. Specifically, the Dream phase uses world embeddings to condition a pretrained video diffusion model for future-video generation, enabling the VLA to learn fine-grained scene dynamics and manipulation semantics. Building upon these learned dynamics, the Lift phase further conditions a pretrained depth diffusion model on the world embeddings to generate future depth, thereby equipping the VLA with future spatial awareness. Empowered by this progressive 2D-to-3D world dreaming, our policy develops stable representations of both future manipulation semantics and 3D geometry. Extensive experiments on diverse simulation and real-world tasks demonstrate that Dream-Lift-VLA consistently outperforms state-of-the-art approaches.</p>
+      </div>
+    </section>
+
+    <section class="section" id="setup" aria-labelledby="setup-title">
+      <div class="reading-width">
+        <h2 id="setup-title">Real-World Setup</h2>
+        <p>We train on 100 expert demonstrations per task in the in-distribution setting, using external and wrist-mounted cameras. We then evaluate the policies under changes in background, lighting, object identity, and height.</p>
+        <figure class="paper-figure setup-figure">
+          <a href="assets/images/ood.png" target="_blank" rel="noopener" aria-label="Open the out-of-distribution settings figure at full size"><img src="assets/images/ood.png" width="1300" height="883" loading="lazy" alt="Robot workspaces with changed backgrounds, lighting, objects, and heights."></a>
+          <figcaption>Real-world out-of-distribution settings.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section gray" id="method" aria-labelledby="method-title">
+      <div class="reading-width">
+        <h2 id="method-title">Framework</h2>
+        <figure class="paper-figure">
+          <a href="assets/images/method.png" target="_blank" rel="noopener" aria-label="Open the architecture diagram at full size"><img class="figure-on-gray" src="assets/images/method.png" width="1904" height="1149" loading="lazy" alt="Dream-Lift-VLA architecture with a vision-language model, separate world and action queries, and sequential video and depth diffusion branches."></a>
+        </figure>
+        <p>In <strong>Stage I (Dream)</strong>, world embeddings condition Stable Video Diffusion to generate future RGB frames and learn how the scene changes during manipulation. In <strong>Stage II (Lift)</strong>, we initialize from the Dream checkpoint and condition Pixel-Perfect Depth on the world embeddings to generate future depth. Both stages retain the action objective, using a separate set of action queries for the policy head.</p>
+      </div>
+    </section>
+
+    <section class="section" id="experiments" aria-labelledby="experiments-title">
+      <div class="reading-width">
+        <h2 id="experiments-title">Quantitative and Qualitative Comparisons</h2>
+        <p>Dream-Lift-VLA achieves <strong>82.0%</strong> on the six MetaWorld tasks, <strong>99.0%</strong> on LIBERO, and <strong>83.7%</strong> on LIBERO-Plus. On the eight real-world out-of-distribution task–condition pairs in Table 12, average success is <strong>78.1%</strong>.</p>
+        <figure class="paper-figure chart-figure">
+          <a href="assets/images/real-results.png" target="_blank" rel="noopener" aria-label="Open the real-world results chart at full size"><img src="assets/images/real-results.png" width="1456" height="803" loading="lazy" alt="In-distribution success rates. Dream-Lift-VLA achieves 95% on Put Bear in Box, 90% on Stack Bowls, 85% on Serve Food, and 70% on Put Hotdog in Drawer."></a>
+          <figcaption>In-distribution real-world success rates, with 20 trials per task.</figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="assets/images/predictions.png" target="_blank" rel="noopener" aria-label="Open the future predictions figure at full size"><img src="assets/images/predictions.png" width="1969" height="1103" loading="lazy" alt="A comparison of ground-truth and predicted RGB sequences and endpoint depth for simulation and real-robot manipulation."></a>
+          <figcaption>Ground-truth and predicted future RGB frames and depth for simulation (top) and a real-robot task (bottom).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section gray" id="demos" aria-labelledby="demos-title">
+      <div class="wrap">
+        <h2 id="demos-title">Real-World Demonstrations</h2>
+        <p class="demo-intro">Videos play at 2× speed by default. Select a condition under each task to view its demonstration.</p>
+        <div class="playback-settings">
+          <label for="playback-speed">Playback speed</label>
+          <select id="playback-speed">
+            <option value="0.5">0.5×</option>
+            <option value="1">1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2" selected>2×</option>
+          </select>
+        </div>
+        <div class="demo-grid" id="demo-grid">
+          <article class="demo-card" id="interaction-demo">
+            <h3>Human–Robot Interaction I</h3>
+            <video controls muted playsinline preload="none" poster="assets/images/interaction.jpg" aria-label="Continuous human–robot interaction during bowl stacking">
+              <source src="assets/video/interaction.mp4" type="video/mp4">
+              <a href="assets/video/interaction.mp4">Open the interaction video</a>
+            </video>
+            <p>The robot repeatedly stacks bowls as a person resets the scene and changes the bowls.</p>
+          </article>
+          <article class="demo-card" id="interaction-stacking-demo">
+            <h3>Human–Robot Interaction II</h3>
+            <video controls muted playsinline preload="none" poster="assets/images/interaction-stacking.jpg" aria-label="Human–robot interaction with multiple bowls in the workspace">
+              <source src="assets/video/interaction-stacking.mp4" type="video/mp4">
+              <a href="assets/video/interaction-stacking.mp4">Open the multi-bowl interaction video</a>
+            </video>
+            <p>The robot stacks several bowls in succession after they are placed in the workspace.</p>
+          </article>
+        </div>
+        <noscript><p>Enable JavaScript to switch conditions. Standard demonstrations are also available directly. <a href="assets/video/bear-id.mp4">Put Bear in Box</a> · <a href="assets/video/bowls-id.mp4">Stack Bowls</a> · <a href="assets/video/serve-id.mp4">Serve Food</a> · <a href="assets/video/hotdog-id.mp4">Put Hotdog in Drawer</a></p></noscript>
+      </div>
+    </section>
+
+    <section class="section" id="citation" aria-labelledby="citation-title">
+      <div class="reading-width citation-panel">
+        <h2 id="citation-title">BibTeX</h2>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
