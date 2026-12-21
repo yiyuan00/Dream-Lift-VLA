@@ -69,11 +69,12 @@ for (const task of tasks) {
 }
 
 const videos = [...document.querySelectorAll("video")];
+const demos = demoGrid.querySelectorAll("video");
 const speed = document.querySelector("#playback-speed");
 
 function applySpeed() {
   const rate = Number(speed.value);
-  for (const video of videos) {
+  for (const video of demos) {
     video.defaultPlaybackRate = rate;
     video.playbackRate = rate;
   }
@@ -83,7 +84,6 @@ speed.addEventListener("change", applySpeed);
 applySpeed();
 
 for (const video of videos) {
-  video.muted = true;
   video.addEventListener("play", () => {
     for (const other of videos) {
       if (other !== video) other.pause();
